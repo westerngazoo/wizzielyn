@@ -1,0 +1,5 @@
+# macOS
+.DS_Store
+
+# sed in-place backups left by the wizard scripts
+*.bak
