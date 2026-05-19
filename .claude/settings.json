@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": ""
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "agent",
+            "if": "Bash(git commit*)",
+            "model": "claude-sonnet-4-6",
+            "timeout": 180,
+            "statusMessage": "Reviewing staged changes before commit...",
+            "prompt": "A `git commit` is about to run in this repository. Before it proceeds, review the staged changes. Run `git diff --cached --stat` and `git diff --cached` to see exactly what will be committed. Judge the change against four criteria: CLARITY (names, structure and intent are easy to follow), SECURITY (no secrets, credentials, tokens, keys, injection risks or unsafe patterns), CLEANLINESS (no debug output, commented-out code, stray files or unrelated changes), and ENGINEERING PRINCIPLES (scope matches intent, no needless complexity, no dead code, no half-finished work). Block the commit only for serious problems — a leaked secret, a real security flaw, or clearly broken or incomplete code — and state precisely what must be fixed. Report minor nits as warnings without blocking. Hook input: $ARGUMENTS"
+          },
+          {
+            "type": "agent",
+            "if": "Bash(git push*)",
+            "model": "claude-sonnet-4-6",
+            "timeout": 180,
+            "statusMessage": "Reviewing commits before push...",
+            "prompt": "A `git push` is about to run. Before it proceeds, review the commits that will be pushed. Find the upstream with `git rev-parse --abbrev-ref --symbolic-full-name @{u}`; if it exists, inspect `git log @{u}..HEAD` and `git diff @{u}..HEAD`, otherwise review all local commits with `git log` and the full diff. Judge against four criteria: CLARITY (intent and structure are easy to follow), SECURITY (no secrets, credentials or unsafe patterns), CLEANLINESS (no debug code, stray files or unrelated changes), and ENGINEERING PRINCIPLES (appropriate scope, no needless complexity or dead code). Block the push only for serious problems — leaked secrets, security flaws, or broken or incomplete code — and explain exactly what must be fixed. Report minor issues as warnings without blocking. Hook input: $ARGUMENTS"
+          }
+        ]
+      }
+    ]
+  }
+}

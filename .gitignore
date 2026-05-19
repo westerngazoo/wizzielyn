@@ -3,3 +3,6 @@
 
 # sed in-place backups left by the wizard scripts
 *.bak
+
+# personal, machine-local Claude Code overrides
+.claude/settings.local.json
