@@ -13,7 +13,8 @@ The methodology is generic. The only file that changes per project is
 wizzielyn/
 ├── README.md            this file
 ├── new-project.sh       wizard — scaffold a brand-new project
-├── patch-project.sh     retrofit the methodology onto an existing project
+├── patch-project.sh     blunt retrofit — copies only entirely-missing files
+├── .claude/agents/      patcher agent — guided, section-aware retrofit
 └── template/            the generic SDLC document set (the source of truth)
     ├── CLAUDE.md            engineering constitution (imports project-specifics.md)
     ├── project-specifics.md the ONE per-project file — everything project-specific
@@ -59,22 +60,41 @@ Prompts for a location (default `~/projects`) and a project name, then creates
 pre-filled into `project-specifics.md`; the rest is left for you to complete.
 It does **not** touch git or GitHub.
 
-### Patch an existing project
+### Patch an existing project — guided (recommended)
+
+Ask Claude to run the **patcher agent** against the project you want to retrofit.
+It works in two passes:
+
+1. **Review** — it walks `template/` and reports which methodology files are
+   missing from the target and which `## ` sections are missing from files that
+   already exist.
+2. **Apply** — you choose what to take; it adds the chosen files and merges the
+   chosen sections into place. Existing content is never replaced — only whole
+   missing files and whole missing sections are added.
+
+This is the way to retrofit a project that already has *some* methodology files
+and needs their missing sections filled in.
+
+### Patch an existing project — blunt
 
 ```sh
 ./patch-project.sh /path/to/existing/project
 ```
 
-Adds any missing methodology files to a project that already exists. **Files
-that already exist are never overwritten** — only absent files are added. Safe
-to re-run.
+Non-interactive. Copies any methodology files the target lacks; **files that
+already exist are never touched** — and never section-merged. Safe to re-run.
+Use the guided patcher agent when existing files need missing sections added.
 
 ## For an agent driving this toolkit
 
 To scaffold a project: run `new-project.sh` (or replicate it — create the
 folder, copy `template/.` into it, pre-fill the project name in
-`project-specifics.md`). To retrofit an existing project: run
-`patch-project.sh`, which guarantees no existing file is overwritten. After
-scaffolding, the next action is always to complete `project-specifics.md`, then
-begin the requirement loop in `CLAUDE.md` §4. Git and GitHub setup are out of
-scope for this toolkit — leave them to the caller.
+`project-specifics.md`). To retrofit an existing project: invoke the **patcher
+agent** (`.claude/agents/patcher.md`) — run it in review mode, present its
+report, then run it in apply mode with the owner's choices; it adds missing
+files and merges missing `## ` sections without ever overwriting existing
+content. `patch-project.sh` remains as a blunt non-interactive fallback that
+copies only entirely-missing files. After scaffolding, the next action is always
+to complete `project-specifics.md`, then begin the requirement loop in
+`CLAUDE.md` §4. Git and GitHub setup are out of scope for this toolkit — leave
+them to the caller.
